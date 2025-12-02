@@ -15,7 +15,7 @@
         },
         {
           "key": "POSTGRES_PASSWORD",
-          "value": null
+          "value": "wcxxSuSJoRLax#hrTi2$"
         }
       ],
       "volumes": [
@@ -68,7 +68,7 @@
         },
         {
           "key": "JWT_SECRET",
-          "value": null
+          "value": "26dd9682f963ccbb9ec1e7e5d0e40eb12ed216acfc689608a2cf0a7b16f13aa33aded71b37253d1e9e367d5f652f23a589ee6de8f47f583f9c8913b58c5fda98"
         },
         {
           "key": "SERVER_PROTOCOL",
