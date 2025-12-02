@@ -1,97 +1,179 @@
-# Change 3 Passwords in this file:
-# Generate passwords with 'openssl rand -hex 64'
-# 
-# 1. The database password in the environment variable POSTGRES_PASSWORD
-# 2. The redis password in the command redis-server --requirepass your-redis-password-here
-# 3. The jwt secret in the environment variable JWT_SECRET
-#
-#
-# Change 2 URL areas in this file:
-# 1. Setup your CORS_ORIGIN to what url you will use for accessing PatchMon frontend url
-# 2. Setup your SERVER_PROTOCOL, SERVER_HOST and SERVER_PORT to what you will use for linux agents to access PatchMon
-#
-# This is generally the same as your CORS_ORIGIN url , in some cases it might be different - SERVER_* variables are used in the scripts for Server connection.
-# You can also change this in the front-end but in the case of docker-compose - it is overwritten by the variables set here.
-
-
-name: patchmon
-
-services:
-  database:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: patchmon_db
-      POSTGRES_USER: patchmon_user
-      POSTGRES_PASSWORD: # wcxxSuSJoRLax#hrTi2$
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U patchmon_user -d patchmon_db"]
-      interval: 3s
-      timeout: 5s
-      retries: 7
-
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    command: redis-server --requirepass wcxxSuSJoRLax#hrTi2$ # CHANGE THIS TO YOUR REDIS PASSWORD
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "wcxxSuSJoRLax#hrTi2$", "ping"] # CHANGE THIS TO YOUR REDIS PASSWORD
-      interval: 3s
-      timeout: 5s
-      retries: 7
-
-  backend:
-    image: ghcr.io/patchmon/patchmon-backend:latest
-    restart: unless-stopped
-    # See PatchMon Docker README for additional environment variables and configuration instructions
-    environment:
-      LOG_LEVEL: info
-      DATABASE_URL: postgresql://patchmon_user:wcxxSuSJoRLax#hrTi2$@database:5432/patchmon_db
-      JWT_SECRET: # 26dd9682f963ccbb9ec1e7e5d0e40eb12ed216acfc689608a2cf0a7b16f13aa33aded71b37253d1e9e367d5f652f23a589ee6de8f47f583f9c8913b58c5fda98
-      SERVER_PROTOCOL: http
-      SERVER_HOST: localhost
-      SERVER_PORT: 3000
-      CORS_ORIGIN: http://localhost:3000
-      # Database Connection Pool Configuration (Prisma)
-      DB_CONNECTION_LIMIT: 30
-      DB_POOL_TIMEOUT: 20
-      DB_CONNECT_TIMEOUT: 10
-      DB_IDLE_TIMEOUT: 300
-      DB_MAX_LIFETIME: 1800
-      # Rate Limiting (times in milliseconds)
-      RATE_LIMIT_WINDOW_MS: 900000
-      RATE_LIMIT_MAX: 5000
-      AUTH_RATE_LIMIT_WINDOW_MS: 600000
-      AUTH_RATE_LIMIT_MAX: 500
-      AGENT_RATE_LIMIT_WINDOW_MS: 60000
-      AGENT_RATE_LIMIT_MAX: 1000
-      # Redis Configuration
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      REDIS_PASSWORD: wcxxSuSJoRLax#hrTi2$
-      REDIS_DB: 0
-    volumes:
-      - agent_files:/app/agents
-    depends_on:
-      database:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-
-  frontend:
-    image: ghcr.io/patchmon/patchmon-frontend:latest
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    depends_on:
-      backend:
-        condition: service_healthy
-
-volumes:
-  postgres_data:
-  redis_data:
-  agent_files:
+{
+  "schemaVersion": 2,
+  "services": [
+    {
+      "name": "database",
+      "image": "postgres:17-alpine",
+      "environment": [
+        {
+          "key": "POSTGRES_DB",
+          "value": "patchmon_db"
+        },
+        {
+          "key": "POSTGRES_USER",
+          "value": "patchmon_user"
+        },
+        {
+          "key": "POSTGRES_PASSWORD",
+          "value": null
+        }
+      ],
+      "volumes": [
+        {
+          "hostPath": "postgres_data",
+          "containerPath": "/var/lib/postgresql/data",
+          "readOnly": false,
+          "shared": false,
+          "private": false
+        }
+      ],
+      "healthCheck": {
+        "test": "pg_isready -U patchmon_user -d patchmon_db",
+        "interval": "3s",
+        "timeout": "5s",
+        "retries": 7
+      }
+    },
+    {
+      "name": "redis",
+      "image": "redis:7-alpine",
+      "command": "redis-server --requirepass wcxxSuSJoRLax#hrTi2$",
+      "volumes": [
+        {
+          "hostPath": "redis_data",
+          "containerPath": "/data",
+          "readOnly": false,
+          "shared": false,
+          "private": false
+        }
+      ],
+      "healthCheck": {
+        "test": "CMD redis-cli --no-auth-warning -a wcxxSuSJoRLax#hrTi2$ ping",
+        "interval": "3s",
+        "timeout": "5s",
+        "retries": 7
+      }
+    },
+    {
+      "name": "backend",
+      "image": "ghcr.io/patchmon/patchmon-backend:latest",
+      "environment": [
+        {
+          "key": "LOG_LEVEL",
+          "value": "info"
+        },
+        {
+          "key": "DATABASE_URL",
+          "value": "postgresql://patchmon_user:wcxxSuSJoRLax#hrTi2$@database:5432/patchmon_db"
+        },
+        {
+          "key": "JWT_SECRET",
+          "value": null
+        },
+        {
+          "key": "SERVER_PROTOCOL",
+          "value": "http"
+        },
+        {
+          "key": "SERVER_HOST",
+          "value": "localhost"
+        },
+        {
+          "key": "SERVER_PORT",
+          "value": 3000
+        },
+        {
+          "key": "CORS_ORIGIN",
+          "value": "http://localhost:3000"
+        },
+        {
+          "key": "DB_CONNECTION_LIMIT",
+          "value": 30
+        },
+        {
+          "key": "DB_POOL_TIMEOUT",
+          "value": 20
+        },
+        {
+          "key": "DB_CONNECT_TIMEOUT",
+          "value": 10
+        },
+        {
+          "key": "DB_IDLE_TIMEOUT",
+          "value": 300
+        },
+        {
+          "key": "DB_MAX_LIFETIME",
+          "value": 1800
+        },
+        {
+          "key": "RATE_LIMIT_WINDOW_MS",
+          "value": 900000
+        },
+        {
+          "key": "RATE_LIMIT_MAX",
+          "value": 5000
+        },
+        {
+          "key": "AUTH_RATE_LIMIT_WINDOW_MS",
+          "value": 600000
+        },
+        {
+          "key": "AUTH_RATE_LIMIT_MAX",
+          "value": 500
+        },
+        {
+          "key": "AGENT_RATE_LIMIT_WINDOW_MS",
+          "value": 60000
+        },
+        {
+          "key": "AGENT_RATE_LIMIT_MAX",
+          "value": 1000
+        },
+        {
+          "key": "REDIS_HOST",
+          "value": "redis"
+        },
+        {
+          "key": "REDIS_PORT",
+          "value": 6379
+        },
+        {
+          "key": "REDIS_PASSWORD",
+          "value": "wcxxSuSJoRLax#hrTi2$"
+        },
+        {
+          "key": "REDIS_DB",
+          "value": 0
+        }
+      ],
+      "volumes": [
+        {
+          "hostPath": "agent_files",
+          "containerPath": "/app/agents",
+          "readOnly": false,
+          "shared": false,
+          "private": false
+        }
+      ],
+      "dependsOn": {
+        "database": {
+          "condition": "service_healthy"
+        },
+        "redis": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    {
+      "name": "frontend",
+      "image": "ghcr.io/patchmon/patchmon-frontend:latest",
+      "internalPort": 3000,
+      "dependsOn": {
+        "backend": {
+          "condition": "service_healthy"
+        }
+      }
+    }
+  ]
+}
